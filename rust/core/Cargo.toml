@@ -1,0 +1,9 @@
+[package]
+name = "identifying_pipeline_corrosion_risk_using_ml_for_integrity_management_core"
+description = "Corrosion features + logistic failure probability"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"

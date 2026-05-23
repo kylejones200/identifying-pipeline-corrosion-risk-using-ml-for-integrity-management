@@ -1,0 +1,15 @@
+[package]
+name = "identifying_pipeline_corrosion_risk_using_ml_for_integrity_management_rs"
+description = "Python bindings (PyO3) for identifying_pipeline_corrosion_risk_using_ml_for_integrity_management_core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "identifying_pipeline_corrosion_risk_using_ml_for_integrity_management_rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+identifying_pipeline_corrosion_risk_using_ml_for_integrity_management_core = { path = "../core" }
+pyo3 = { version = "0.28", features = ["extension-module"] }
+numpy = "0.28"

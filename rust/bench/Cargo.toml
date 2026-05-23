@@ -1,0 +1,13 @@
+[package]
+name = "identifying_pipeline_corrosion_risk_using_ml_for_integrity_management_bench"
+description = "Standalone Rust benchmark (no Python)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "bench"
+path = "src/main.rs"
+
+[dependencies]
+identifying_pipeline_corrosion_risk_using_ml_for_integrity_management_core = { path = "../core" }
