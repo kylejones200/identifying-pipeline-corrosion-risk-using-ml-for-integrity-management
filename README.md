@@ -11,14 +11,7 @@ Traditional corrosion risk models use linear scoring: add points for age, subtra
 
 Machine learning doesn't just score risk --- it learns these interactions from data. A gradient boosting classifier trained on inline inspection (ILI) results, CP surveys, soil conditions, and coating assessments produces risk rankings that optimize inspection budgets by focusing resources where failure probability intersects with consequence.
 
-## About
 
-Place the code for this article in this repository.
-The original article export is saved as `article.md`.
-
-## Files
-
-Add your `.ipynb`, `.py`, `.yaml`, `.js`, `.ts`, or other project files here.
 
 ## Rust performance port
 
