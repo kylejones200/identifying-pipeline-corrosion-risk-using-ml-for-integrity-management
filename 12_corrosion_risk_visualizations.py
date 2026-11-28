@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 import importlib.util
 import logging
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-import signalplot
+
+plt.style.use(Path(__file__).with_name("article.mplstyle"))
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -169,7 +171,6 @@ def create_risk_visualizations(risk_df, work_list, metrics, plot: bool = False):
 
 def main():
     """Generate all visualizations for blog 12."""
-    signalplot.apply(font_family="serif")
     logger.info("BLOG 12 VISUALIZATION GENERATION")
     logger.info()
     # Generate data and train model
