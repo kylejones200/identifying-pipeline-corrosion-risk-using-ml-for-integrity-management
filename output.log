@@ -1,0 +1,134 @@
+SIMULATED: synthetic pipeline joints from a seeded generator (seed 42), as in the article.
+Generated 5000 pipeline joints:
+  Age range: 1 - 59 years
+  Soil resistivity: 200 - 5763 ohm-cm
+  CP potential: -1.232 - -0.618 V
+  ILI metal loss: 0.0% - 69.8%
+  Failure rate: 0.4%
+  Coating distribution:
+    FBE: 1981 joints (39.6%)
+    PE: 1475 joints (29.5%)
+    CoalTar: 1029 joints (20.6%)
+    Tape: 515 joints (10.3%)
+Feature preparation:
+  Numeric features (8): age_years, soil_resistivity, cp_potential, near_water, hca_distance_m, pressure_psig, temp_c, ili_metal_loss
+  Categorical features (1): coating
+Training corrosion risk classifier:
+  Training set: 3750 joints
+  Test set: 1250 joints
+  Positive class (failures) in test: 5 (0.4%)
+Model Performance:
+  ROC AUC: 0.974
+  Average Precision: 0.251
+  Optimal Threshold: 0.000
+  Precision @ Optimal: 0.300
+  Recall @ Optimal: 0.600
+  F1 Score @ Optimal: 0.400
+Feature Importance (Top 9, permutation, drop in roc_auc):
+  soil_resistivity          0.432
+  age_years                 0.034
+  ili_metal_loss            0.009
+  hca_distance_m            0.004
+  near_water                0.002
+  coating                   -0.001
+  temp_c                    -0.002
+  pressure_psig             -0.004
+  cp_potential              -0.006
+Importance by Category:
+  ILI Data (metal_loss):        0.009
+  CP Data (cp_potential):       -0.006
+  Soil (soil_resistivity):      0.432
+  Age:                          0.034
+  Coating Type:                 -0.001
+Work List Summary:
+  Budget: 50 joints
+  Total joints: 1250
+  Budget utilization: 4.0%
+  Total failures in test set: 5
+  Failures captured in work list: 3
+  Capture rate: 60.0%
+  Average risk score (top 50): 0.002
+  Average risk score (full set): 0.000
+  Total work cost: $988,174
+  Average cost per joint: $19,763
+Top 10 Priority Joints:
+  Joint #1 (ID: 4164):
+    Risk Score: 0.044
+    Value/Cost: $0.20 per $1
+    Age: 43 years, Coating: CoalTar
+    CP: -1.053 V, Soil: 1000 ohm-cm
+    Metal Loss: 2.0%, HCA Distance: 697 m
+  Joint #2 (ID: 2274):
+    Risk Score: 0.019
+    Value/Cost: $0.13 per $1
+    Age: 11 years, Coating: CoalTar
+    CP: -0.842 V, Soil: 804 ohm-cm
+    Metal Loss: 15.9%, HCA Distance: 3236 m
+  Joint #3 (ID: 1796):
+    Risk Score: 0.017
+    Value/Cost: $0.11 per $1
+    Age: 58 years, Coating: PE
+    CP: -1.100 V, Soil: 2161 ohm-cm
+    Metal Loss: 21.2%, HCA Distance: 3260 m
+  Joint #4 (ID: 2190):
+    Risk Score: 0.025
+    Value/Cost: $0.10 per $1
+    Age: 22 years, Coating: PE
+    CP: -1.013 V, Soil: 485 ohm-cm
+    Metal Loss: 11.6%, HCA Distance: 200 m
+  Joint #5 (ID: 1835):
+    Risk Score: 0.004
+    Value/Cost: $0.02 per $1
+    Age: 9 years, Coating: PE
+    CP: -1.058 V, Soil: 969 ohm-cm
+    Metal Loss: 22.2%, HCA Distance: 688 m
+  Joint #6 (ID: 3732):
+    Risk Score: 0.005
+    Value/Cost: $0.02 per $1
+    Age: 24 years, Coating: CoalTar
+    CP: -0.836 V, Soil: 914 ohm-cm
+    Metal Loss: 10.6%, HCA Distance: 284 m
+  Joint #7 (ID: 1863):
+    Risk Score: 0.003
+    Value/Cost: $0.01 per $1
+    Age: 22 years, Coating: PE
+    CP: -1.054 V, Soil: 1098 ohm-cm
+    Metal Loss: 12.7%, HCA Distance: 747 m
+  Joint #8 (ID: 467):
+    Risk Score: 0.001
+    Value/Cost: $0.00 per $1
+    Age: 36 years, Coating: FBE
+    CP: -1.085 V, Soil: 1212 ohm-cm
+    Metal Loss: 19.3%, HCA Distance: 189 m
+  Joint #9 (ID: 1082):
+    Risk Score: 0.001
+    Value/Cost: $0.00 per $1
+    Age: 57 years, Coating: Tape
+    CP: -0.966 V, Soil: 1768 ohm-cm
+    Metal Loss: 6.0%, HCA Distance: 7820 m
+  Joint #10 (ID: 3313):
+    Risk Score: 0.000
+    Value/Cost: $0.00 per $1
+    Age: 14 years, Coating: Tape
+    CP: -0.944 V, Soil: 273 ohm-cm
+    Metal Loss: 5.6%, HCA Distance: 1831 m
+======================================================================
+BUSINESS VALUE ANALYSIS
+======================================================================
+Total Network: 1250 joints, 5 failures (0.4%)
+Inspection Budget: 50 joints (4.0% of network)
+Strategy                  Failures Captured    Capture Rate    Cost            Cost/Failure
+----------------------------------------------------------------------------------------------------
+ML Model (Value/Cost)            3/5                   60.0% $      988,174 $     329,391
+ILI Metal Loss Sort              1/5                   20.0% $      968,628 $     968,628
+Age-Based Sort                   0/5                    0.0% $      987,231 $         inf
+Random Sampling                  0/5                    0.0% $    1,021,269 $         inf
+ML Model Lift:
+  vs ILI Sort:      +200.0% failures captured
+  vs Age Sort:      +0.0% failures captured
+  vs Random:        +0.0% failures captured
+Estimated Value (vs ILI Sort):
+  Additional failures prevented: 2
+  Value of prevented failures: $200,000
+  ROI: 0.2x inspection cost
+Created: figures/corrosion_risk_main.png
