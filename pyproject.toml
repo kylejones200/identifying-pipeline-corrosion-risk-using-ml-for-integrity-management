@@ -1,39 +1,45 @@
 [project]
-name = "identifying-pipeline-corrosion-risk-using-ml-for-integrity-management"
+name = "corrosion-risk"
 version = "0.1.0"
-description = "Companion code for Medium article: identifying pipeline corrosion risk using ml for integrity management"
+description = "Companion code for the Medium article 'Identifying Pipeline Corrosion Risk Using ML for Integrity Management': gradient-boosted joint risk ranking and inspection work lists on synthetic data."
 readme = "README.md"
 requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Kyle Jones" }]
 dependencies = [
-    "pydantic>=2.10.0",
-    "pytest>=8.0",
-    "matplotlib>=3.10.9",
-    "numpy>=2.4.4",
-    "pandas>=2.3.3",
-    "scikit-learn>=1.8.0",
+    "matplotlib>=3.9",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
 ]
 
-[tool.uv]
-package = false
+[project.scripts]
+corrosion-risk = "corrosion_risk.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.11",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/corrosion_risk"]
 
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+extend-exclude = ["article.md", "rust"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
+select = ["E", "F", "W", "I", "UP", "B", "PLR2004", "T201"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "T201"]
+".pre-commit/**" = ["PLR2004"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
-
-[build-system]
-requires = ["maturin>=1.7,<2.0"]
-build-backend = "maturin"
-
-# Optional Rust extension — build with:
-#   pip install maturin && maturin develop --release -m rust/py/Cargo.toml
-[tool.maturin]
-manifest-path = "rust/py/Cargo.toml"
-module-name = "identifying_pipeline_corrosion_risk_using_ml_for_integrity_management_rs"
-

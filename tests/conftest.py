@@ -1,13 +1,29 @@
-"""Pytest path setup for article companion code."""
+"""Shared fixtures: a small synthetic run with enough failures to train on.
+
+The article's label model has no intercept and gives a 0.4% failure rate; a positive
+intercept gives the small test samples enough failures for a stratified split.
+"""
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
+import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-_src = ROOT / "src"
-if _src.is_dir() and str(_src) not in sys.path:
-    sys.path.insert(0, str(_src))
+from corrosion_risk.config import DataConfig, ModelConfig, WorkListConfig
+
+SMALL_N_JOINTS = 800
+TEST_INTERCEPT = 9.0  # lifts the failure rate to roughly 15-25% on the article's features
+
+
+@pytest.fixture(scope="session")
+def small_data_config() -> DataConfig:
+    return DataConfig(n_joints=SMALL_N_JOINTS, logit_intercept=TEST_INTERCEPT)
+
+
+@pytest.fixture(scope="session")
+def fast_model_config() -> ModelConfig:
+    return ModelConfig(max_iter=40, importance_repeats=2)
+
+
+@pytest.fixture(scope="session")
+def small_work_config() -> WorkListConfig:
+    return WorkListConfig(budget_joints=20)
