@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from corrosion_risk.kernel import generate_corrosion_features, logistic_failure_probability
+from benchmark_kernel import generate_corrosion_features, logistic_failure_probability
 
 
 def test_kernel_shapes_and_probability_range():

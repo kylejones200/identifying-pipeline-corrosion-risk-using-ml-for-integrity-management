@@ -1,122 +1,89 @@
 # Identifying Pipeline Corrosion Risk Using ML for Integrity Management
 
 Companion code for the Medium article
-[Identifying Pipeline Corrosion Risk Using ML for Integrity Management](https://medium.com/@kyle-t-jones/identifying-pipeline-corrosion-risk-using-ml-for-integrity-management-f185ffd5e007)
-(published 2025-10-24). The post as published, with its code, is in [`article.md`](article.md).
+[Identifying Pipeline Corrosion Risk Using ML for Integrity Management](https://medium.com/@kyle-t-jones/identifying-pipeline-corrosion-risk-using-ml-for-integrity-management-f185ffd5e007).
+The post as published is in [`article.md`](article.md).
 
-## What the article shows
+## What the code computes
 
-Corrosion risk is driven by interactions (CP effectiveness depends on coating, soil matters more
-on older pipe), which additive scoring misses. The article:
+Among reported failures of carbon-steel gas transmission and gathering pipe, which were corrosion
+failures? A classifier ranks incidents from attributes the pipe had before it failed, trained on
+2010-2019 reports and tested on 2020-2025 reports.
 
-- simulates 5,000 pipeline joints with ILI metal loss, CP potential, soil resistivity, coating,
-  water proximity, HCA distance, pressure and temperature, and labels failures with a logistic
-  "physics" model;
-- trains a `HistGradientBoostingClassifier` (scaler + one-hot coating) on 75% of the joints and
-  reports ROC AUC, average precision and the F1-optimal threshold on the other 25%;
-- ranks the held-out joints by risk value per inspection dollar, takes a 50-joint budget as the
-  work list, and compares it with ILI-metal-loss, age-based and random prioritization.
+Reports exist only for pipe that failed, so a score is not the probability that a pipe will fail
+and the ranking is not an inspection list. The public data hold no in-line inspection, cathodic
+protection or soil readings for pipe that did not fail.
+
+- **Population.** PHMSA form F 7100.2 asks for diameter, wall, SMYS, seam and coating only when the
+  item involved is pipe and the material is carbon steel. Over all reports these fields are filled
+  in 93% of corrosion and 35% of other reports, so their gaps alone give the cause away. Within
+  carbon-steel pipe reports they are filled in 96-100% for both, and the model uses only those.
+- **Features.** Age at incident, diameter, wall, SMYS, maximum operating pressure, hoop stress at
+  that pressure (Barlow) as a percentage of SMYS, seam, coating type, class location, HCA, on/offshore,
+  pipeline function. Cause-specific parts of the form (corrosion and inspection questions, depth of
+  cover, leak or rupture) are not read.
+- **Evaluation.** The probability threshold comes from operator-grouped folds of the training years.
+  The model stands beside logistic regression, three one-attribute rules and the base rate on the
+  same test rows.
 
 ## Quick start
 
 Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv sync --frozen
-uv run python -m corrosion_risk     # same as: uv run corrosion-risk
-uv run pytest -q
+uv sync
+# download the PHMSA export into data/ (see data/README.md)
+uv run python -m corrosion_risk     # output.log and figures/
+uv run pytest -q                    # offline, no download needed
 ```
 
-The CLI logs every result, writes them to [`output.log`](output.log) (`--output-log` writes them
-elsewhere) and saves `figures/corrosion_risk_main.png`. Options (defaults are the article's
-values): `--n-joints`, `--seed`, `--logit-intercept`, `--max-iter`, `--importance-repeats`,
-`--budget-joints`, `--figure`, `--no-figure`. All settings, with units, are in
-`src/corrosion_risk/config.py`.
+`--phmsa FILE` or `MEDIUM_DATA_DIR=FOLDER` reads the export from elsewhere.
 
 ## Results
 
-`uv run python -m corrosion_risk` runs the article's code with the article's settings. The
-package's numbers equal those of the article's code fences (`tests/test_article_parity.py`). The
-outputs printed in the article differ from what that code produces:
+Test years 2020-2025: 305 incidents, 143 of them corrosion. From [`output.log`](output.log):
 
-| Quantity | Article text | Code (`output.log`) |
-| --- | ---: | ---: |
-| Failure rate (5,000 joints) | 12.3% | 0.4% |
-| Soil resistivity range | 200 - 7999 ohm-cm | 200 - 5763 ohm-cm |
-| ILI metal loss range | 0.0% - 85.4% | 0.0% - 69.8% |
-| Failures in the 1,250-joint test set | 154 | 5 |
-| ROC AUC | 0.947 | 0.974 |
-| Average precision | 0.782 | 0.251 |
-| F1-optimal threshold | 0.118 | 0.000 |
-| Precision / recall / F1 at that threshold | 0.712 / 0.753 / 0.732 | 0.300 / 0.600 / 0.400 |
-| Failures captured by the 50-joint ML work list | 78 of 154 (50.6%) | 3 of 5 (60.0%) |
-| ILI-sort / age-sort / random capture | 54 / 41 / 6 | 1 / 0 / 0 |
-| ML lift vs ILI sort | +44.4% | +200.0% |
-| Value vs ILI sort, ROI | $2,400,000, 3.0x | $200,000, 0.2x |
+| Ranking | ROC AUC (95% interval) | Average precision | Corrosion in top 50 |
+| --- | ---: | ---: | ---: |
+| Logistic regression | 0.800 (0.751-0.849) | 0.763 | 42.0 |
+| Gradient boosting | 0.765 (0.711-0.817) | 0.755 | 42.0 |
+| Offshore first | 0.609 (0.567-0.650) | 0.563 | 39.8 |
+| Base rate | 0.500 | 0.469 | 23.4 |
+| Thinnest wall first | 0.407 (0.343-0.470) | 0.417 | 15.8 |
+| Oldest pipe first | 0.404 (0.338-0.469) | 0.409 | 15.0 |
 
-The label model in the article's code has no intercept; with soil resistivity near 3,000 ohm-cm
-its log-odds sit near -10, which gives the 0.4% failure rate. `--logit-intercept` adds a
-constant to those log-odds (default 0, as in the article).
+Gradient boosting does not beat logistic regression, and listing offshore incidents first finds
+nearly as many corrosion failures in the top 50. At the threshold chosen in training (0.659) the
+boosted model reaches precision 0.844, recall 0.378 and F1 0.522; calling every incident corrosion
+gives F1 0.638.
 
-Feature importance: `HistGradientBoostingClassifier` has no `feature_importances_` attribute,
-so the package reports permutation importance (mean drop in test ROC AUC over 10 shuffles,
-coating as one input). Soil resistivity ranks first (0.432), then age (0.034) and ILI metal loss
-(0.009). The article lists ILI metal loss 0.287, CP potential 0.245, age 0.189 and soil 0.134.
-
-## Figures
-
-- `figures/corrosion_risk_main.png`: the article's four-panel figure (risk-score histogram,
-  risk vs metal loss, risk vs CP by coating, work-list value per dollar), drawn by the CLI.
-- `figures/corrosion-risk-main-published.png`: archive copy of the figure in the post. It shows
-  an F1-optimal threshold of 0.063 and risk scores up to about 0.95, from an earlier version of
-  the code (label-model offset of -2.5, larger coefficients, `GradientBoostingClassifier`); the
-  generated figure uses the article's code.
-- `figures/corrosion-animation-published.gif`: archive copy of the animation in the post (not
-  generated by this code).
-
-## Article section to code
-
-| Article section | Code |
-| --- | --- |
-| Synthetic Data Generation | `data.generate_pipeline_corrosion_data`, `data.compute_failure_logit`, `data.prepare_features` |
-| Training the Risk Classifier | `model.build_risk_pipeline`, `model.train_corrosion_risk_model`, `model.find_f1_optimal_threshold` |
-| Feature Importance and Risk Drivers | `model.analyze_feature_importance` |
-| Risk Ranking and Work Prioritization | `worklist.score_test_joints`, `worklist.create_work_list` |
-| Visualizations | `plotting.create_risk_visualizations` |
-| Model Calibration and Business Value | `worklist.analyze_business_value`, `worklist.compute_lift_pct` |
-| All sections | `config.AnalysisConfig`, `cli.run_analysis` |
+![Corrosion incidents found against list length](figures/corrosion_cause_ranking.png)
 
 ## Data
 
-SIMULATED: all data come from a seeded generator (seed 42), as in the article. No external data.
+PHMSA Gas Transmission and Gathering Incident Data, January 2010 to present (public). The file has
+staff contacts, so it is git-ignored and only the listed columns are read. `tests/fixtures/` holds
+those columns for every fourth report.
 
-## Rust performance port
+## Rust benchmark
 
-A Rust port of a feature-draw + logistic-probability kernel lives in `rust/` (`core`, PyO3
-bindings in `py`, CLI benchmark in `bench`). Its NumPy reference is
-`src/corrosion_risk/kernel.py`; the kernel's coefficients are its own and are not the article's
-label model.
+`benchmark_kernel.py` and `rust/` hold a logistic kernel in NumPy and Rust, run on random numbers.
+It is a timing and parity benchmark and is not part of the analysis.
 
 ```bash
 cd rust && cargo run --release -p identifying_pipeline_corrosion_risk_using_ml_for_integrity_management_bench
-uv pip install maturin && uv run maturin develop --release -m rust/py/Cargo.toml
-uv run python benchmark_rust.py   # timing and a correctness check against the NumPy kernel
+uvx maturin develop --uv --release -m rust/py/Cargo.toml
+uv run --no-sync python benchmark_rust.py
 ```
 
 ## Layout
 
 ```
-article.md              the post as published
-src/corrosion_risk/     config, data, model, worklist, plotting, kernel, cli (python -m corrosion_risk)
-tests/                  data, model, work list, kernel, CLI, and parity with the article's code
-figures/                generated figure and archive copies of the published images
-rust/, benchmark_rust.py  Rust port of the kernel and its benchmark
+src/corrosion_risk/   config, phmsa, model, plotting, cli
+tests/                offline tests on a real fixture
+data/README.md        how to get the export
+rust/                 Rust benchmark
 ```
-
-## Disclaimer
-
-Educational/demo code only. Not financial, safety, or engineering advice. Verify results
-independently before any production or operational use.
 
 ## License
 

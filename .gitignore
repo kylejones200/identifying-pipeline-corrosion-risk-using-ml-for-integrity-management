@@ -38,3 +38,9 @@ rust/target/
 *.bak
 .pytest_cache/
 .ruff_cache/
+
+# PHMSA incident export (fetch; see data/README.md)
+data/*.txt
+data/*.zip
+!data/README.md
+output/

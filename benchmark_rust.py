@@ -12,7 +12,7 @@ import time
 
 import numpy as np
 
-from corrosion_risk.kernel import generate_corrosion_features, logistic_failure_probability
+from benchmark_kernel import generate_corrosion_features, logistic_failure_probability
 
 N_JOINTS = 5000
 SEED = 42
