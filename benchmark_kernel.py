@@ -1,8 +1,8 @@
-"""NumPy reference for the Rust port in ``rust/`` (feature draw + logistic failure probability).
+"""NumPy reference for the Rust port in ``rust/``: a timing benchmark on SYNTHETIC inputs.
 
-``benchmark_rust.py`` times this kernel against the PyO3 build and checks that both give the
-same probabilities. The coefficients below are the ones the Rust crate uses; they are not the
-article's label model (that lives in :mod:`corrosion_risk.data` and :class:`DataConfig`).
+The arrays are random draws and the coefficients are arbitrary numbers shared with the Rust
+crate. Nothing here describes a pipeline and the analysis in ``src/`` does not use it;
+``benchmark_rust.py`` times this kernel against the PyO3 build and checks that both agree.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ KERNEL_NEAR_WATER_COEF = 1.0
 KERNEL_METAL_LOSS_COEF_PER_PCT = 0.025
 KERNEL_CP_CRITERION_V = -0.85  # NACE SP0169, V vs Cu/CuSO4
 
-# Feature distributions (same meaning as DataConfig; age is continuous here).
+# Ranges of the random benchmark inputs.
 AGE_RANGE_YEARS = (1.0, 60.0)
 SOIL_MEAN_OHM_CM, SOIL_SD_OHM_CM = 3000.0, 800.0
 SOIL_CLIP_OHM_CM = (200.0, 8000.0)
@@ -31,7 +31,7 @@ PERCENT_PER_UNIT = 100.0
 
 
 def generate_corrosion_features(n_joints: int = 5000, seed: int = 42) -> tuple[np.ndarray, ...]:
-    """Draw the six kernel inputs.
+    """Draw the six synthetic kernel inputs.
 
     Args:
         n_joints: Number of joints.

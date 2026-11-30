@@ -1,7 +1,7 @@
 [project]
 name = "corrosion-risk"
 version = "0.1.0"
-description = "Companion code for the Medium article 'Identifying Pipeline Corrosion Risk Using ML for Integrity Management': gradient-boosted joint risk ranking and inspection work lists on synthetic data."
+description = "Companion code for the Medium article 'Identifying Pipeline Corrosion Risk Using ML for Integrity Management': which reported gas pipeline incidents were corrosion failures, ranked from pipe attributes in PHMSA reports."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
@@ -43,3 +43,4 @@ select = ["E", "F", "W", "I", "UP", "B", "PLR2004", "T201"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
